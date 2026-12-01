@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2280" viewBox="0 0 1440 2280" fill="none">
+  <defs>
+    <linearGradient id="gradHeroBg" x1="0" y1="0" x2="0" y2="680" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F8FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="gradBlueBtn" x1="0" y1="0" x2="220" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E63D6"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="gradPill" x1="0" y1="0" x2="220" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1F68"/>
+      <stop offset="1" stop-color="#1E63D6"/>
+    </linearGradient>
+    <linearGradient id="gradDark" x1="0" y1="0" x2="1440" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#070D1A"/>
+      <stop offset="0.5" stop-color="#0B1F68"/>
+      <stop offset="1" stop-color="#070D1A"/>
+    </linearGradient>
+    <filter id="shadowCard" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#0B1F68" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1440" height="2280" fill="#FFFFFF"/>
+
+  <!-- 1. NAVBAR -->
+  <g id="Navbar">
+    <rect width="1440" height="76" fill="#FFFFFF"/>
+    <line x1="0" y1="76" x2="1440" y2="76" stroke="#E2E8F0"/>
+    <!-- Monogram N + Wordmark -->
+    <g transform="translate(120, 20)">
+      <path d="M4 28V8C4 6 6 4 8 4H12L24 20V10" stroke="#1E63D6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 8V28C32 30 30 32 28 32H24L12 16V26" stroke="#F97316" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="44" y="25" font-family="Montserrat, Arial, sans-serif" font-size="24" font-weight="800" fill="#1E63D6">naff<tspan fill="#F97316">ala</tspan></text>
+    </g>
+    <!-- Nav Pills -->
+    <rect x="460" y="18" width="460" height="40" rx="20" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <rect x="466" y="22" width="84" height="32" rx="16" fill="#FFFFFF"/>
+    <text x="508" y="42" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E63D6">Accueil</text>
+    <text x="598" y="42" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="500" fill="#475569">Services</text>
+    <text x="684" y="42" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="500" fill="#475569">Blog</text>
+    <text x="772" y="42" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="500" fill="#475569">À propos</text>
+    <text x="866" y="42" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="500" fill="#475569">Contact</text>
+    <!-- WhatsApp + CTA -->
+    <circle cx="1096" cy="38" r="19" fill="#25D366" fill-opacity="0.16"/>
+    <circle cx="1096" cy="38" r="9" fill="#25D366"/>
+    <rect x="1128" y="18" width="192" height="40" rx="20" fill="#0B1F68"/>
+    <text x="1206" y="42" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Démarrer un projet</text>
+    <circle cx="1300" cy="38" r="14" fill="#F97316"/>
+  </g>
+
+  <!-- 2. HERO SECTION -->
+  <g id="Hero" transform="translate(0, 76)">
+    <rect width="1440" height="580" fill="url(#gradHeroBg)"/>
+    <!-- Fluid Wave Accent -->
+    <path d="M680 0C920 120 1120 20 1440 160V0H680Z" fill="#1E63D6" fill-opacity="0.10"/>
+
+    <!-- Left Content -->
+    <rect x="120" y="68" width="270" height="32" rx="16" fill="url(#gradPill)"/>
+    <text x="255" y="88" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">01. NAFALLA Technologie · Abidjan</text>
+
+    <text x="120" y="160" font-family="Montserrat, Arial, sans-serif" font-size="48" font-weight="800" fill="#0B1F68">Construire aujourd'hui,</text>
+    <text x="120" y="218" font-family="Montserrat, Arial, sans-serif" font-size="48" font-weight="800" fill="#F97316">innover demain</text>
+    <path d="M122 230C230 218 360 218 495 229" stroke="#F97316" stroke-width="5" stroke-linecap="round"/>
+
+    <text x="120" y="278" font-family="Montserrat, Arial, sans-serif" font-size="16" fill="#475569">Pour les entreprises établies de Côte d'Ivoire, NAFALLA conçoit</text>
+    <text x="120" y="304" font-family="Montserrat, Arial, sans-serif" font-size="16" fill="#475569">des applications mobiles et SaaS sur mesure, à coût maîtrisé,</text>
+    <text x="120" y="330" font-family="Montserrat, Arial, sans-serif" font-size="16" fill="#475569">suivis en toute transparence (Dev / Test / Prod) avec TMA durable.</text>
+
+    <!-- Brand Board Buttons -->
+    <rect x="120" y="366" width="214" height="48" rx="24" fill="url(#gradBlueBtn)"/>
+    <text x="227" y="395" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Démarrer un projet →</text>
+
+    <rect x="350" y="366" width="160" height="48" rx="24" fill="#FFFFFF" stroke="#F97316" stroke-width="2"/>
+    <text x="430" y="395" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#0B1F68">Nos services</text>
+
+    <circle cx="548" cy="390" r="24" fill="#25D366"/>
+    <text x="548" y="395" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">WA</text>
+
+    <!-- Stats Row -->
+    <line x1="120" y1="454" x2="640" y2="454" stroke="#E2E8F0"/>
+    <text x="120" y="492" font-family="Montserrat, Arial, sans-serif" font-size="24" font-weight="800" fill="#1E63D6">100 %</text>
+    <text x="120" y="514" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Suivi Dev / Test / Prod</text>
+
+    <text x="300" y="492" font-family="Montserrat, Arial, sans-serif" font-size="24" font-weight="800" fill="#0B1F68">Coût fixe</text>
+    <text x="300" y="514" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Maintenance définie</text>
+
+    <text x="480" y="492" font-family="Montserrat, Arial, sans-serif" font-size="24" font-weight="800" fill="#F97316">Abidjan</text>
+    <text x="480" y="514" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Équipe de proximité</text>
+
+    <!-- Right Editorial Portrait Frame -->
+    <g transform="translate(740, 62)" filter="url(#shadowCard)">
+      <rect width="580" height="440" rx="28" fill="#0B1F68"/>
+      <rect x="2" y="2" width="576" height="436" rx="26" fill="#133A8A" fill-opacity="0.5"/>
+      <text x="290" y="190" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="18" font-weight="700" fill="#93C5FD">[ Photo Dirigeante Tech Ivoirienne ]</text>
+      <text x="290" y="218" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" fill="#CBD5E1">hero-executive.jpg · Bureau vitré Abidjan</text>
+      <!-- Glass Overlay Bar -->
+      <rect x="24" y="346" width="532" height="70" rx="18" fill="#070D1A" fill-opacity="0.82" stroke="#FFFFFF" stroke-opacity="0.2"/>
+      <text x="48" y="376" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">NAFALLA. Jusqu'à l'aboutissement.</text>
+      <text x="48" y="398" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#CBD5E1">Applications mobiles · SaaS · Maintenance TMA</text>
+      <rect x="412" y="366" width="124" height="30" rx="15" fill="#10B981" fill-opacity="0.2"/>
+      <text x="474" y="385" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700" fill="#6EE7B7">● Dev · Test · Prod</text>
+    </g>
+  </g>
+
+  <!-- 3. TECH MARQUEE -->
+  <g id="TechMarquee" transform="translate(0, 656)">
+    <rect width="1440" height="64" fill="#FFFFFF"/>
+    <line x1="0" y1="0" x2="1440" y2="0" stroke="#E2E8F0"/>
+    <line x1="0" y1="64" x2="1440" y2="64" stroke="#E2E8F0"/>
+    <text x="720" y="37" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">● Next.js    ● React &amp; TypeScript    ● Flutter    ● WordPress Headless    ● n8n    ● Gemini AI    ● Evolution API WhatsApp    ● Wave &amp; Mobile Money</text>
+  </g>
+
+  <!-- 4. DIFFÉRENCIATEUR DEV / TEST / PROD -->
+  <g id="Differentiator" transform="translate(0, 720)">
+    <rect width="1440" height="460" fill="#F4F7FB"/>
+    <!-- Left Dark Tracker Card -->
+    <g transform="translate(120, 60)" filter="url(#shadowCard)">
+      <rect width="540" height="340" rx="24" fill="#070D1A"/>
+      <text x="28" y="42" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="700" fill="#CBD5E1">tracker.naffala.ci</text>
+      <rect x="444" y="24" width="68" height="24" rx="12" fill="#10B981" fill-opacity="0.2"/>
+      <text x="478" y="40" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700" fill="#6EE7B7">● Live</text>
+      <!-- Tabs -->
+      <rect x="28" y="64" width="484" height="42" rx="14" fill="#FFFFFF" fill-opacity="0.06"/>
+      <rect x="34" y="69" width="154" height="32" rx="10" fill="url(#gradBlueBtn)"/>
+      <text x="111" y="90" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Dev</text>
+      <text x="270" y="90" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="600" fill="#94A3B8">Test</text>
+      <text x="428" y="90" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="600" fill="#94A3B8">Prod</text>
+      <!-- Progress -->
+      <text x="28" y="142" font-family="Montserrat, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">Développement actif — Sprint 3</text>
+      <rect x="28" y="160" width="484" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.12"/>
+      <rect x="28" y="160" width="380" height="10" rx="5" fill="url(#gradBlueBtn)"/>
+      <!-- Deliverables -->
+      <rect x="28" y="192" width="484" height="44" rx="12" fill="#FFFFFF" fill-opacity="0.05"/>
+      <text x="48" y="219" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#E2E8F0">✓ Module Paiement Wave &amp; Mobile Money</text>
+      <rect x="28" y="246" width="484" height="44" rx="12" fill="#FFFFFF" fill-opacity="0.05"/>
+      <text x="48" y="273" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#E2E8F0">✓ Tableau de bord suivi ventes PME</text>
+    </g>
+
+    <!-- Right Executive Benefits -->
+    <g transform="translate(720, 68)">
+      <rect width="230" height="30" rx="15" fill="url(#gradPill)"/>
+      <text x="115" y="19" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">02. Contexte &amp; Différenciateur</text>
+      <text x="0" y="74" font-family="Montserrat, Arial, sans-serif" font-size="32" font-weight="800" fill="#0B1F68">Visibilité totale, coût maîtrisé.</text>
+
+      <rect x="0" y="106" width="600" height="68" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="24" y="134" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#0B1F68">Budget &amp; TMA sans surprise</text>
+      <text x="24" y="156" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Périmètre figé dès le cadrage et maintenance contractualisée.</text>
+
+      <rect x="0" y="186" width="600" height="68" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="24" y="214" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#0B1F68">Suivi temps réel Dev / Test / Prod</text>
+      <text x="24" y="236" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Testez chaque livraison sans attendre la prochaine réunion.</text>
+
+      <rect x="0" y="266" width="600" height="68" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="24" y="294" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#0B1F68">Pensé pour la Côte d'Ivoire</text>
+      <text x="24" y="316" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Performant 4G/3G, Mobile Money et loi n° 2013-450.</text>
+    </g>
+  </g>
+
+  <!-- 5. 4 SERVICES ESN -->
+  <g id="Services" transform="translate(0, 1180)">
+    <rect width="1440" height="440" fill="#FFFFFF"/>
+    <rect x="120" y="56" width="160" height="30" rx="15" fill="url(#gradPill)"/>
+    <text x="200" y="75" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">03. Nos expertises</text>
+    <text x="120" y="128" font-family="Montserrat, Arial, sans-serif" font-size="32" font-weight="800" fill="#0B1F68">Des solutions sur mesure conçues pour durer</text>
+
+    <!-- 4 Service Cards -->
+    <g transform="translate(120, 164)">
+      <rect x="0" y="0" width="282" height="220" rx="22" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#shadowCard)"/>
+      <rect x="24" y="24" width="44" height="44" rx="12" fill="#1E63D6" fill-opacity="0.12"/>
+      <text x="24" y="102" font-family="Montserrat, Arial, sans-serif" font-size="16" font-weight="700" fill="#0B1F68">Applications Mobiles</text>
+      <text x="24" y="128" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">iOS, Android &amp; Paiement Mobile</text>
+      <text x="24" y="192" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E63D6">EXPLORER L'OFFRE →</text>
+
+      <rect x="306" y="0" width="282" height="220" rx="22" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#shadowCard)"/>
+      <rect x="330" y="24" width="44" height="44" rx="12" fill="#06B6D4" fill-opacity="0.14"/>
+      <text x="330" y="102" font-family="Montserrat, Arial, sans-serif" font-size="16" font-weight="700" fill="#0B1F68">SaaS &amp; Logiciels Métier</text>
+      <text x="330" y="128" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Ventes, CRM &amp; opérations</text>
+      <text x="330" y="192" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E63D6">EXPLORER L'OFFRE →</text>
+
+      <rect x="612" y="0" width="282" height="220" rx="22" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#shadowCard)"/>
+      <rect x="636" y="24" width="44" height="44" rx="12" fill="#F97316" fill-opacity="0.14"/>
+      <text x="636" y="102" font-family="Montserrat, Arial, sans-serif" font-size="16" font-weight="700" fill="#0B1F68">Maintenance &amp; TMA</text>
+      <text x="636" y="128" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Forfait clair &amp; SLA garantis</text>
+      <text x="636" y="192" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E63D6">EXPLORER L'OFFRE →</text>
+
+      <rect x="918" y="0" width="282" height="220" rx="22" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#shadowCard)"/>
+      <rect x="942" y="24" width="44" height="44" rx="12" fill="#0B1F68" fill-opacity="0.12"/>
+      <text x="942" y="102" font-family="Montserrat, Arial, sans-serif" font-size="16" font-weight="700" fill="#0B1F68">Audit &amp; Reprise IA</text>
+      <text x="942" y="128" font-family="Montserrat, Arial, sans-serif" font-size="12" fill="#64748B">Sécuriser et industrialiser</text>
+      <text x="942" y="192" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E63D6">EXPLORER L'OFFRE →</text>
+    </g>
+  </g>
+
+  <!-- 6. CTA & FOOTER SOMBRE -->
+  <g id="FooterCTA" transform="translate(0, 1620)">
+    <rect width="1440" height="660" fill="url(#gradDark)"/>
+    <!-- Connected Network Lines -->
+    <path d="M100 100L340 180L620 90L940 200L1280 110" stroke="#06B6D4" stroke-opacity="0.25" stroke-width="1.5"/>
+    <circle cx="340" cy="180" r="4" fill="#06B6D4"/>
+    <circle cx="620" cy="90" r="4" fill="#F97316"/>
+    <circle cx="940" cy="200" r="4" fill="#06B6D4"/>
+
+    <text x="120" y="120" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="700" fill="#67E8F9">NAFALLA. JUSQU'À L'ABOUTISSEMENT.</text>
+    <text x="120" y="176" font-family="Montserrat, Arial, sans-serif" font-size="42" font-weight="800" fill="#FFFFFF">Construire aujourd'hui, <tspan fill="#F97316">innover demain.</tspan></text>
+    <text x="120" y="216" font-family="Montserrat, Arial, sans-serif" font-size="16" fill="#CBD5E1">Qualification automatique par IA et notification WhatsApp (+225 01 53 66 33 58) en moins de 2 minutes.</text>
+
+    <rect x="120" y="250" width="220" height="48" rx="24" fill="url(#gradBlueBtn)"/>
+    <text x="230" y="279" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Demander un cadrage →</text>
+
+    <rect x="356" y="250" width="220" height="48" rx="24" fill="#25D366"/>
+    <text x="466" y="279" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">WhatsApp · 01 53 66 33 58</text>
+
+    <!-- Footer Divider -->
+    <line x1="120" y1="380" x2="1320" y2="380" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="720" y="490" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="64" font-weight="800" fill="#FFFFFF" fill-opacity="0.9">naff<tspan fill="#F97316">ala</tspan></text>
+    <text x="720" y="528" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" fill="#94A3B8">NAFALLA Technologie · ESN Nouvelle Génération · Abidjan, Côte d'Ivoire · Loi n° 2013-450</text>
+
+    <!-- Floating Chatbot + WhatsApp Preview -->
+    <rect x="1180" y="544" width="144" height="42" rx="21" fill="url(#gradBlueBtn)"/>
+    <text x="1252" y="570" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Assistant IA</text>
+    <rect x="1180" y="596" width="144" height="42" rx="21" fill="#25D366"/>
+    <text x="1252" y="622" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">WhatsApp</text>
+  </g>
+</svg>

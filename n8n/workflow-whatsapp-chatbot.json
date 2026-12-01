@@ -1,0 +1,86 @@
+{
+  "id": "naffala-wa-chatbot-01",
+  "name": "Workflow E - Chatbot WhatsApp Automatique NAFALLA (ACTIF)",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-bot",
+        "options": {}
+      },
+      "id": "wh-evo-incoming",
+      "name": "Webhook Evolution API (Messages)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "naffala-whatsapp-bot"
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json;\nconst body = payload.body || payload;\nconst event = (body.event || '').toLowerCase();\nconst data = body.data || {};\nconst key = data.key || {};\n\n// Ignorer nos propres messages, les groupes, les statuts et les événements non-message\nif (key.fromMe === true) return [];\nconst remoteJid = (key.remoteJid || '').toString();\nif (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid.includes('status@broadcast')) return [];\n\nconst msgObj = data.message || {};\nconst text = (\n  msgObj.conversation ||\n  msgObj.extendedTextMessage?.text ||\n  msgObj.imageMessage?.caption ||\n  ''\n).toString().trim();\n\nif (!text) return [];\n\nconst senderNumber = remoteJid.replace('@s.whatsapp.net', '').replace('@lid', '');\nconst pushName = (data.pushName || 'Client').toString().trim();\n\nreturn [{\n  json: {\n    remoteJid,\n    senderNumber,\n    pushName,\n    text\n  }\n}];"
+      },
+      "id": "code-filter-msg",
+      "name": "Filtrer Message Client",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: $json.text }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "http-naffala-brain",
+      "name": "Cerveau IA NAFALLA (/api/chat)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution-api:8080/message/sendText/naffala",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "naffala-evolution-key-2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Filtrer Message Client').item.json.remoteJid, text: $json.reply || 'Bonjour ! Merci de contacter NAFALLA Technologie. Un conseiller vous répond très rapidement.' }) }}",
+        "options": {}
+      },
+      "id": "evo-reply-client",
+      "name": "Répondre sur WhatsApp (Evolution API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Evolution API (Messages)": {
+      "main": [[{ "node": "Filtrer Message Client", "type": "main", "index": 0 }]]
+    },
+    "Filtrer Message Client": {
+      "main": [[{ "node": "Cerveau IA NAFALLA (/api/chat)", "type": "main", "index": 0 }]]
+    },
+    "Cerveau IA NAFALLA (/api/chat)": {
+      "main": [[{ "node": "Répondre sur WhatsApp (Evolution API)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Abidjan"
+  }
+}

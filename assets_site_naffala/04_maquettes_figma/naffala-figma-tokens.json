@@ -1,0 +1,36 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "naffala": {
+    "color": {
+      "primary": { "$value": "#1E63D6", "$type": "color", "$description": "Bleu Naffala - Confiance et sérieux" },
+      "primaryDark": { "$value": "#0B1F68", "$type": "color", "$description": "Bleu Profond - Titres et contrastes forts" },
+      "night": { "$value": "#070D1A", "$type": "color", "$description": "Bleu Nuit - Sections sombres et footer" },
+      "secondary": { "$value": "#06B6D4", "$type": "color", "$description": "Cyan Accent - Modernité et innovation" },
+      "accent": { "$value": "#F97316", "$type": "color", "$description": "Orange Impact - Énergie et CTA" },
+      "whatsapp": { "$value": "#25D366", "$type": "color", "$description": "WhatsApp Direct" },
+      "background": { "$value": "#FFFFFF", "$type": "color" },
+      "surface": { "$value": "#F4F7FB", "$type": "color" },
+      "text": { "$value": "#1F2937", "$type": "color", "$description": "Gris Premium" },
+      "muted": { "$value": "#64748B", "$type": "color" }
+    },
+    "typography": {
+      "fontFamily": {
+        "heading": { "$value": "Montserrat", "$type": "fontFamily" },
+        "accent": { "$value": "Montserrat Alternates", "$type": "fontFamily" },
+        "body": { "$value": "Montserrat", "$type": "fontFamily" }
+      },
+      "scale": {
+        "h1": { "$value": "54px", "$type": "dimension" },
+        "h2": { "$value": "36px", "$type": "dimension" },
+        "h3": { "$value": "20px", "$type": "dimension" },
+        "body": { "$value": "16px", "$type": "dimension" },
+        "caption": { "$value": "12px", "$type": "dimension" }
+      }
+    },
+    "radius": {
+      "card": { "$value": "24px", "$type": "dimension" },
+      "button": { "$value": "9999px", "$type": "dimension" },
+      "input": { "$value": "16px", "$type": "dimension" }
+    }
+  }
+}

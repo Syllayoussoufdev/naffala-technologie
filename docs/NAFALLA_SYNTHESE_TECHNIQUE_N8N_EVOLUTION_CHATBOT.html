@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>NAFALLA Technologie — Synthèse Technique (n8n, Evolution API &amp; Chatbot IA)</title>
+  <style>
+    @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'Calibri', Arial, sans-serif;
+      color: #1F2937;
+      font-size: 10pt;
+      line-height: 1.52;
+      background: #FFFFFF;
+    }
+    .doc-header {
+      border-bottom: 2.5px solid #0B1F68;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .doc-header h1 {
+      font-size: 16pt;
+      font-weight: 800;
+      color: #0B1F68;
+      margin-bottom: 3px;
+    }
+    .doc-header .subtitle {
+      font-size: 9.5pt;
+      color: #4B5563;
+    }
+    .doc-meta {
+      text-align: right;
+      font-size: 8.5pt;
+      color: #4B5563;
+      line-height: 1.4;
+    }
+    .doc-meta strong { color: #0B1F68; }
+    .accent-bar {
+      width: 56px;
+      height: 3.5px;
+      background: #F97316;
+      border-radius: 2px;
+      margin-top: 6px;
+    }
+
+    h2 {
+      font-size: 12pt;
+      font-weight: 800;
+      color: #0B1F68;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #CBD5E1;
+    }
+    h3 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #1E63D6;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+    p { margin-bottom: 7px; }
+    ul, ol { padding-left: 18px; margin-bottom: 8px; }
+    li { margin-bottom: 4px; }
+
+    .section { page-break-inside: avoid; margin-bottom: 10px; }
+
+    .summary-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid #0B1F68;
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+      font-size: 9.5pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 7px 0 10px 0;
+      font-size: 8.9pt;
+    }
+    th {
+      background: #F1F5F9;
+      color: #0B1F68;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #CBD5E1;
+      font-weight: 700;
+    }
+    td {
+      padding: 6px 8px;
+      border: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #F1F5F9;
+      color: #0B1F68;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.5pt;
+    }
+    .quote-box {
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      border-left: 4px solid #F97316;
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 9.4pt;
+      color: #374151;
+    }
+    .footer {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: #6B7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <div>
+      <h1>Synthèse Technique — Mise en place &amp; Débogage</h1>
+      <div class="subtitle">Orchestration n8n · Passerelle WhatsApp Evolution API · Chatbot IA Multimodal</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="doc-meta">
+      <strong>NAFALLA Technologie</strong><br/>
+      Auteur : Sylla Youssouf<br/>
+      SIMPLON CI – GIZ Digital Creator 2026
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <strong>Vue d'ensemble de l'architecture (coût d'infrastructure : 0 FCFA) :</strong><br/>
+    L'écosystème repose sur des conteneurs Docker isolés sur un réseau privé (<code>docker-compose.yml</code>) :
+    <strong>Next.js</strong> (<code>/api/contact</code> et <code>/api/chat</code>) centralise la logique web et le cerveau IA ;
+    <strong>n8n</strong> orchestre le CRM Google Sheets, la qualification IA et le routage des messages ;
+    <strong>Evolution API v2.3.8</strong> (avec PostgreSQL 16 et Redis 7) assure la connexion WhatsApp auto-hébergée ;
+    <strong>Google Gemini (<code>gemini-3.5-flash</code>)</strong> traite la qualification commerciale et les échanges texte + notes vocales.
+  </div>
+
+  <!-- 1. EVOLUTION API -->
+  <div class="section">
+    <h2>1. Evolution API — Passerelle WhatsApp auto-hébergée</h2>
+    <h3>Processus de mise en place</h3>
+    <ul>
+      <li>Déploiement de l'image officielle <code>evoapicloud/evolution-api:latest</code> couplée à PostgreSQL (persistance) et Redis (cache de session), sans recourir à l'API payante Meta Business.</li>
+      <li>Création de l'instance <code>naffala</code> sécurisée par <code>apikey</code> et activation d'un webhook sortant sur <code>MESSAGES_UPSERT</code> vers le réseau interne Docker de n8n (<code>http://n8n:5678/webhook/whatsapp-bot</code>).</li>
+    </ul>
+    <h3>Incidents rencontrés et corrections apportées</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36%;">Problème identifié</th>
+          <th style="width:64%;">Cause racine &amp; Solution technique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Image Docker refusée &amp; conflit de port</td>
+          <td>L'ancienne image <code>atendai/evolution-api</code> n'était plus accessible et le port hôte <code>8081</code> était occupé → migration vers <code>evoapicloud/evolution-api:latest</code> et remapping sur <code>8085:8080</code>.</td>
+        </tr>
+        <tr>
+          <td>Scan QR rejeté par WhatsApp</td>
+          <td>Signature navigateur par défaut (<code>WSL2</code>) bloquée par WhatsApp → passage en <code>Windows / Chrome</code> et connexion via <strong>Pairing Code à 8 caractères</strong> (statut stabilisé sur <code>open</code>).</td>
+        </tr>
+        <tr>
+          <td>Erreur <code>400 exists: false</code> à l'envoi</td>
+          <td>Le compte WhatsApp ivoirien était enregistré sur l'ancien format à 8 chiffres (<code>22553663358</code>) et non 10 chiffres → lecture du <code>ownerJid</code> réel via l'API et alignement de la configuration.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2. N8N -->
+  <div class="section">
+    <h2>2. n8n — Orchestration, CRM Google Sheets &amp; Alertes</h2>
+    <h3>Processus de mise en place (3 workflows actifs)</h3>
+    <ul>
+      <li><strong>Workflow A (Acquisition &amp; CRM) :</strong> Webhook sécurisé (<code>x-webhook-secret</code>) ← formulaire <code>/contact</code> → normalisation JS → vérification anti-doublon sur <code>CRM_Prospects</code> → qualification IA Gemini (résumé, catégorie, priorité) → ajout Google Sheets → alerte WhatsApp commerciale.</li>
+      <li><strong>Workflow B (Digest quotidien) :</strong> CRON du lundi au vendredi à 08h00 (Abidjan) envoyant sur WhatsApp la liste des prospects « À contacter ».</li>
+      <li><strong>Workflow E (Routage Chatbot WhatsApp) :</strong> réception des messages Evolution API, filtrage des messages sortants (<code>fromMe</code>), groupes (<code>@g.us</code>) et statuts, appel de <code>/api/chat</code> et renvoi automatique de la réponse sur WhatsApp.</li>
+    </ul>
+    <h3>Incidents rencontrés et corrections apportées</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36%;">Problème identifié</th>
+          <th style="width:64%;">Cause racine &amp; Solution technique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Redirection OAuth bloquée (<code>0.0.0.0:5678</code>)</td>
+          <td>Ajout de <code>WEBHOOK_URL</code> / <code>N8N_EDITOR_BASE_URL</code> et authentification Google Sheets via <strong>Service Account</strong> (durable en production, sans expiration de token OAuth).</td>
+        </tr>
+        <tr>
+          <td>Erreur <code>Sheet not found</code> &amp; risque de boucle</td>
+          <td>Passage du nœud anti-doublon en opération <code>read</code> sur l'onglet <code>CRM_Prospects</code> et désactivation du <code>Google Sheets Trigger</code> qui écoutait le même onglet que celui où le workflow écrivait.</td>
+        </tr>
+        <tr>
+          <td>Timeouts Webhook &amp; erreurs IA (404 / 429)</td>
+          <td>Passage du Webhook en mode asynchrone <code>onReceived</code> (retour immédiat au formulaire) et benchmark des modèles Gemini pour migrer vers <code>gemini-3.5-flash</code> (~1,5 s par requête).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. CHATBOT IA -->
+  <div class="section">
+    <h2>3. Chatbot IA Omnicanal — Site Web &amp; WhatsApp (Texte + Vocal)</h2>
+    <h3>Processus de mise en place</h3>
+    <ul>
+      <li><strong>Architecture centralisée :</strong> un seul endpoint Next.js (<code>/api/chat</code>) alimente le widget du site et le bot WhatsApp (Workflow E), évitant toute duplication de la logique métier.</li>
+      <li><strong>Mémoire conversationnelle :</strong> cache en mémoire indexé par <code>sessionId</code> (<code>remoteJid</code> WhatsApp, durée 2 h) pour maintenir le contexte sur plusieurs échanges.</li>
+      <li><strong>Traitement multimodal des notes vocales :</strong> détection de <code>audioMessage</code> dans Workflow E, récupération de l'audio décrypté en base64 via Evolution API (<code>getBase64FromMediaMessage</code>) et envoi direct en <code>inlineData</code> à <strong>Gemini 3.5 Flash</strong> sans outil de transcription tiers.</li>
+      <li><strong>Tolérance aux pannes :</strong> moteur local de secours intégré en cas d'indisponibilité de l'API IA.</li>
+    </ul>
+    <h3>Incidents rencontrés et corrections apportées</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36%;">Problème identifié</th>
+          <th style="width:64%;">Cause racine &amp; Solution technique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Réponses tronquées en cours de phrase</td>
+          <td>Le budget de raisonnement interne consommait le plafond de sortie → configuration de <code>thinkingConfig: { thinkingBudget: 0 }</code> et hausse de <code>maxOutputTokens</code>.</td>
+        </tr>
+        <tr>
+          <td>Réponses génériques et hors-canal</td>
+          <td>Injection des paramètres <code>channel</code> (<code>web</code> / <code>whatsapp</code>), <code>sessionId</code> et <code>senderName</code> depuis n8n + refonte du prompt système en conseiller commercial (fourchettes tarifaires Abidjan, 1 seule question qualifiante, zéro redirection absurde vers WhatsApp quand le client y est déjà).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="quote-box">
+    <strong>Synthèse pour la présentation :</strong> « Plutôt que d'empiler des outils no-code isolés, nous avons conçu une architecture hybride conteneurisée où Next.js agit comme cerveau IA unique (texte + vocal) pour le site et WhatsApp, n8n orchestre le CRM de manière asynchrone, et Evolution API supprime les coûts d'API propriétaires — en traitant chaque contrainte réelle de production (format de numéro CI, anti-boucle CRM, latence IA et repli gracieux). »
+  </div>
+
+  <div class="footer">
+    <div><strong>NAFALLA Technologie</strong> — Abidjan, Côte d'Ivoire</div>
+    <div>Document technique de synthèse — Décembre 2026</div>
+  </div>
+</body>
+</html>

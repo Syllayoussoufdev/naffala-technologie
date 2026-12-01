@@ -1,0 +1,78 @@
+{
+  "name": "Workflow D - Publication WordPress -> Next.js + WhatsApp Evolution API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wp-publish",
+        "options": {}
+      },
+      "id": "webhook-wp",
+      "name": "Webhook WordPress Publish",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "naffala-wp-publish"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.NEXT_PUBLIC_SITE_URL || 'http://host.docker.internal:3000') + '/api/revalidate' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-revalidate-secret",
+              "value": "={{ $env.REVALIDATE_SECRET || 'naffala-dev-revalidate-secret-2026' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ type: $json.body.type || 'post', slug: $json.body.slug || '' }) }}",
+        "options": {}
+      },
+      "id": "http-revalidate",
+      "name": "Revalider Cache Next.js",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.EVOLUTION_API_URL || 'http://evolution-api:8080') + '/message/sendText/' + ($env.EVOLUTION_INSTANCE || 'naffala') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY || 'naffala-evolution-key-2026' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.WHATSAPP_COMMERCIAL_NUMBER || '22553663358', text: `📰 *Nouvel article publié sur NAFALLA !*\\n• Titre : ${$('Webhook WordPress Publish').item.json.body.title}\\n• Lien : ${($env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000') + '/blog/' + $('Webhook WordPress Publish').item.json.body.slug}` }) }}",
+        "options": {}
+      },
+      "id": "evo-whatsapp-publish",
+      "name": "Evolution API - Notifier Équipe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Webhook WordPress Publish": {
+      "main": [[{ "node": "Revalider Cache Next.js", "type": "main", "index": 0 }]]
+    },
+    "Revalider Cache Next.js": {
+      "main": [[{ "node": "Evolution API - Notifier Équipe", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Abidjan"
+  }
+}

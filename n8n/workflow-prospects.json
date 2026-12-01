@@ -1,0 +1,331 @@
+{
+  "name": "Workflow A - Prospects IA + WhatsApp Evolution API (NAFALLA)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contact",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-contact",
+      "name": "Webhook Formulaire Site",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 240],
+      "webhookId": "naffala-contact-webhook"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1ah3gFHtAy4CLoOUi2hbvAhSUEVlkCGBFrElmnnFNQ6w",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Réponses",
+          "mode": "name"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "gsheets-trigger",
+      "name": "Google Sheets Trigger (Form)",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [220, 440]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst body = input.body || input;\nconst headers = input.headers || {};\n\nconst expectedSecret = $env.N8N_WEBHOOK_SECRET || '';\nif (input.headers && expectedSecret && headers['x-webhook-secret'] !== expectedSecret) {\n  throw new Error('Secret webhook invalide');\n}\n\nreturn [{\n  json: {\n    Nom: (body.nom || body.Nom || 'Inconnu').toString().trim(),\n    Contact: (body.contact || body['Email/Téléphone'] || body.email || body.telephone || '').toString().trim(),\n    Service: (body.service || body.Service || 'Non précisé').toString().trim(),\n    Message: (body.message || body.Message || '').toString().trim(),\n    Source: input.headers ? 'Site Web' : 'Google Form',\n    Date: new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Abidjan' })\n  }\n}];"
+      },
+      "id": "normalize-fields",
+      "name": "Normaliser les champs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 340]
+    },
+    {
+      "parameters": {
+        "operation": "lookup",
+        "documentId": {
+          "__rl": true,
+          "value": "1ah3gFHtAy4CLoOUi2hbvAhSUEVlkCGBFrElmnnFNQ6w",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CRM_Prospects",
+          "mode": "name"
+        },
+        "lookupColumn": "Contact",
+        "lookupValue": "={{ $json.Contact }}",
+        "options": {
+          "returnAllMatches": false
+        }
+      },
+      "id": "gsheets-lookup",
+      "name": "Anti-doublon (Lookup CRM)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [700, 340],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-duplicate",
+              "leftValue": "={{ $json.Contact }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-duplicate",
+      "name": "Prospect déjà existant ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [920, 340]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ah3gFHtAy4CLoOUi2hbvAhSUEVlkCGBFrElmnnFNQ6w",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CRM_Prospects",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact": "={{ $('Normaliser les champs').item.json.Contact }}",
+            "Notes": "={{ 'Relance le ' + $('Normaliser les champs').item.json.Date + ' : ' + $('Normaliser les champs').item.json.Message }}"
+          },
+          "matchingColumns": ["Contact"]
+        },
+        "options": {}
+      },
+      "id": "gsheets-update-relance",
+      "name": "Mettre à jour (Relance)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1160, 180]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es l'assistant commercial de NAFALLA Technologie, ESN spécialisée en applications mobiles, SaaS sur mesure et maintenance applicative à Abidjan.\nVoici une demande client :\n- Nom : {{ $('Normaliser les champs').item.json.Nom }}\n- Service concerné : {{ $('Normaliser les champs').item.json.Service }}\n- Besoin : {{ $('Normaliser les champs').item.json.Message }}\n\nRéponds UNIQUEMENT avec un JSON valide, sans texte autour ni balises markdown :\n{\n  \"resume\": \"résumé du besoin en 2 lignes maximum\",\n  \"priorite\": \"Haute\" | \"Moyenne\" | \"Basse\",\n  \"reponse_suggeree\": \"réponse courte, professionnelle, pédagogue et chaleureuse en français, proposant un appel de cadrage, sans annoncer de prix ni de délai ferme\"\n}\n\nRègles de priorité : Haute = blocage en production, urgence critique, appel d'offres imminent, mot « urgent » ;\nMoyenne = demande de devis d'application/SaaS ou contrat de maintenance à court terme ; Basse = simple renseignement."
+      },
+      "id": "llm-chain",
+      "name": "Basic LLM Chain (Analyse IA)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [1160, 420]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "gemini-model",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [1160, 620]
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Normaliser les champs').item.json;\nconst raw = ($input.first().json.text || $input.first().json.response || '').toString();\n\nlet parsed = {\n  resume: base.Message.slice(0, 160) || 'Demande de contact client.',\n  priorite: 'Moyenne',\n  reponse_suggeree: `Bonjour ${base.Nom}, merci pour votre message. L'équipe NAFALLA Technologie vous recontacte rapidement pour échanger sur votre projet.`\n};\n\ntry {\n  const cleaned = raw.replace(/```json|```/gi, '').trim();\n  const match = cleaned.match(/\\{[\\s\\S]*\\}/);\n  if (match) {\n    const obj = JSON.parse(match[0]);\n    if (obj.resume) parsed.resume = String(obj.resume).trim();\n    if (['Haute', 'Moyenne', 'Basse'].includes(obj.priorite)) parsed.priorite = obj.priorite;\n    if (obj.reponse_suggeree) parsed.reponse_suggeree = String(obj.reponse_suggeree).trim();\n  }\n} catch (e) {}\n\nreturn [{\n  json: {\n    ...base,\n    resume: parsed.resume,\n    priorite: parsed.priorite,\n    reponse_suggeree: parsed.reponse_suggeree,\n    Statut: 'À contacter'\n  }\n}];"
+      },
+      "id": "parse-ai-json",
+      "name": "Parser JSON défensif",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1440, 420]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ah3gFHtAy4CLoOUi2hbvAhSUEVlkCGBFrElmnnFNQ6w",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CRM_Prospects",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.Date }}",
+            "Nom": "={{ $json.Nom }}",
+            "Contact": "={{ $json.Contact }}",
+            "Service": "={{ $json.Service }}",
+            "Message": "={{ $json.Message }}",
+            "Résumé IA": "={{ $json.resume }}",
+            "Priorité": "={{ $json.priorite }}",
+            "Réponse suggérée": "={{ $json.reponse_suggeree }}",
+            "Source": "={{ $json.Source }}",
+            "Statut": "À contacter",
+            "Notes": ""
+          }
+        },
+        "options": {}
+      },
+      "id": "gsheets-append",
+      "name": "Archiver dans CRM_Prospects",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1660, 420]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-haute",
+              "leftValue": "={{ $('Parser JSON défensif').item.json.priorite }}",
+              "rightValue": "Haute",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-urgent",
+      "name": "Priorité Haute ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1880, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.EVOLUTION_API_URL || 'http://evolution-api:8080') + '/message/sendText/' + ($env.EVOLUTION_INSTANCE || 'naffala') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY || 'naffala-evolution-key-2026' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.WHATSAPP_COMMERCIAL_NUMBER || '22553663358', text: `🔴 *URGENT NAFALLA* : ${$('Parser JSON défensif').item.json.Nom}\\n📞 ${$('Parser JSON défensif').item.json.Contact}\\n🔧 Service : ${$('Parser JSON défensif').item.json.Service}\\n⚡ Priorité : ${$('Parser JSON défensif').item.json.priorite}\\n📝 ${$('Parser JSON défensif').item.json.resume}` }) }}",
+        "options": {}
+      },
+      "id": "evo-whatsapp-urgent",
+      "name": "Evolution API - Alerte URGENT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2120, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.EVOLUTION_API_URL || 'http://evolution-api:8080') + '/message/sendText/' + ($env.EVOLUTION_INSTANCE || 'naffala') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY || 'naffala-evolution-key-2026' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.WHATSAPP_COMMERCIAL_NUMBER || '22553663358', text: `🚀 *Nouveau prospect NAFALLA* : ${$('Parser JSON défensif').item.json.Nom}\\n📞 ${$('Parser JSON défensif').item.json.Contact}\\n🔧 Service : ${$('Parser JSON défensif').item.json.Service}\\n⚡ Priorité : ${$('Parser JSON défensif').item.json.priorite}\\n📝 ${$('Parser JSON défensif').item.json.resume}` }) }}",
+        "options": {}
+      },
+      "id": "evo-whatsapp-standard",
+      "name": "Evolution API - Nouveau Prospect",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2120, 520]
+    }
+  ],
+  "connections": {
+    "Webhook Formulaire Site": {
+      "main": [[{ "node": "Normaliser les champs", "type": "main", "index": 0 }]]
+    },
+    "Google Sheets Trigger (Form)": {
+      "main": [[{ "node": "Normaliser les champs", "type": "main", "index": 0 }]]
+    },
+    "Normaliser les champs": {
+      "main": [[{ "node": "Anti-doublon (Lookup CRM)", "type": "main", "index": 0 }]]
+    },
+    "Anti-doublon (Lookup CRM)": {
+      "main": [[{ "node": "Prospect déjà existant ?", "type": "main", "index": 0 }]]
+    },
+    "Prospect déjà existant ?": {
+      "main": [
+        [{ "node": "Mettre à jour (Relance)", "type": "main", "index": 0 }],
+        [{ "node": "Basic LLM Chain (Analyse IA)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [[{ "node": "Basic LLM Chain (Analyse IA)", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Basic LLM Chain (Analyse IA)": {
+      "main": [[{ "node": "Parser JSON défensif", "type": "main", "index": 0 }]]
+    },
+    "Parser JSON défensif": {
+      "main": [[{ "node": "Archiver dans CRM_Prospects", "type": "main", "index": 0 }]]
+    },
+    "Archiver dans CRM_Prospects": {
+      "main": [[{ "node": "Priorité Haute ?", "type": "main", "index": 0 }]]
+    },
+    "Priorité Haute ?": {
+      "main": [
+        [{ "node": "Evolution API - Alerte URGENT", "type": "main", "index": 0 }],
+        [{ "node": "Evolution API - Nouveau Prospect", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Abidjan"
+  }
+}

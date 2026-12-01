@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Next.js
+frontend/.next/
+frontend/out/
+frontend/build/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Local Docker / DB dumps & confidential access guides
+*.sql
+*.dump
+n8n/*.secret.json
+frontend/.vercel/
+LIENS_ACTIFS.txt
+assets_site_naffala.zip
+video_clips/
+docs/NAFALLA_GUIDE_ACCES_ET_CONNEXIONS.*
+docs/NAFALLA_GUIDE_DEMARRAGE_ET_HEBERGEMENT_24H.*
+docs/NAFALLA_TOUS_LES_LIENS_EN_LIGNE.*

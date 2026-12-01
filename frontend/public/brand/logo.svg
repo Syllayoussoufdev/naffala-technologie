@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Ruban supérieur gauche (Bleu Naffala #1E63D6) -->
+  <path d="M10 34V14C10 11.7909 11.7909 10 14 10H16.8C18.1 10 19.3 10.6 20.1 11.6L31 25.5V16" stroke="#1E63D6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Ruban inférieur droit (Orange Impact #F97316) -->
+  <path d="M38 14V34C38 36.2091 36.2091 38 34 38H31.2C29.9 38 28.7 37.4 27.9 36.4L17 22.5V32" stroke="#F97316" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

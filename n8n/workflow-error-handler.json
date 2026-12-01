@@ -1,0 +1,46 @@
+{
+  "name": "Workflow C - Gestion des Erreurs Evolution API (NAFALLA)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.EVOLUTION_API_URL || 'http://evolution-api:8080') + '/message/sendText/' + ($env.EVOLUTION_INSTANCE || 'naffala') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY || 'naffala-evolution-key-2026' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.WHATSAPP_COMMERCIAL_NUMBER || '22553663358', text: `⚠️ *ERREUR WORKFLOW n8n (NAFALLA)*\\n• Workflow : ${$json.workflow.name}\\n• Nœud : ${$json.execution.lastNodeExecuted}\\n• Message : ${$json.execution.error.message}\\n• Heure : ${$now.setZone('Africa/Abidjan').toFormat('dd/MM/yyyy HH:mm')}` }) }}",
+        "options": {}
+      },
+      "id": "evo-whatsapp-error",
+      "name": "Evolution API - Alerte Erreur",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [[{ "node": "Evolution API - Alerte Erreur", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Abidjan"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "naffala-direct-wa-01",
+  "name": "Workflow 0 - Formulaire Site -> WhatsApp Direct (ACTIF)",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contact",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "wh-direct-contact",
+      "name": "Webhook Formulaire Site",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "naffala-direct-contact"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst body = input.body || input;\nconst nom = (body.nom || 'Prospect').toString().trim();\nconst contact = (body.contact || 'Non renseigné').toString().trim();\nconst service = (body.service || 'Projet digital').toString().trim();\nconst message = (body.message || '').toString().trim();\nconst lower = (message + ' ' + service).toLowerCase();\n\nlet priorite = 'Moyenne';\nlet prefix = '🚀 *Nouveau prospect NAFALLA*';\nif (/(urgent|urgence|panne|bloqué|bloque|critique|immédiat|immediat|appel d.offres)/.test(lower)) {\n  priorite = 'Haute';\n  prefix = '🔴 *URGENT — Nouveau prospect NAFALLA*';\n} else if (/(info|renseignement|question|bonjour)/.test(lower) && message.length < 60) {\n  priorite = 'Basse';\n}\n\nconst resume = message.length > 180 ? message.slice(0, 177) + '...' : message;\nconst text = `${prefix}\\n\\n👤 *Nom :* ${nom}\\n📞 *Contact :* ${contact}\\n🛠️ *Service :* ${service}\\n⚡ *Priorité :* ${priorite}\\n📝 *Message :* ${resume}`;\n\nreturn [{ json: { nom, contact, service, priorite, text } }];"
+      },
+      "id": "code-qualify-direct",
+      "name": "Qualification & Format WhatsApp",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution-api:8080/message/sendText/naffala",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "naffala-evolution-key-2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '22553663358', text: $json.text }) }}",
+        "options": {}
+      },
+      "id": "evo-send-direct",
+      "name": "Envoyer WhatsApp (Evolution API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Formulaire Site": {
+      "main": [[{ "node": "Qualification & Format WhatsApp", "type": "main", "index": 0 }]]
+    },
+    "Qualification & Format WhatsApp": {
+      "main": [[{ "node": "Envoyer WhatsApp (Evolution API)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Abidjan"
+  }
+}

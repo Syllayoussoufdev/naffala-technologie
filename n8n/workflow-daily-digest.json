@@ -1,0 +1,100 @@
+{
+  "name": "Workflow B - Résumé Quotidien WhatsApp Evolution API (NAFALLA)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-daily",
+      "name": "Lun-Ven 08h00 (Abidjan)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "1ah3gFHtAy4CLoOUi2hbvAhSUEVlkCGBFrElmnnFNQ6w",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CRM_Prospects",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Statut",
+              "lookupValue": "À contacter"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "read-pending",
+      "name": "Lire prospects À contacter",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nif (!items.length || !items[0].json.Nom) {\n  return [];\n}\n\nconst lines = items.map((item, idx) => {\n  const p = item.json;\n  const icon = p['Priorité'] === 'Haute' ? '🔴' : p['Priorité'] === 'Moyenne' ? '🟠' : '🟢';\n  return `${idx + 1}. ${icon} *${p.Nom}* (${p.Contact}) — ${p['Résumé IA'] || p.Service}`;\n});\n\nreturn [{\n  json: {\n    count: items.length,\n    message: `📋 *Résumé matinal NAFALLA* — ${items.length} prospect(s) à contacter :\\n\\n${lines.join('\\n')}`\n  }\n}];"
+      },
+      "id": "format-digest",
+      "name": "Formater le récapitulatif",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.EVOLUTION_API_URL || 'http://evolution-api:8080') + '/message/sendText/' + ($env.EVOLUTION_INSTANCE || 'naffala') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY || 'naffala-evolution-key-2026' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.WHATSAPP_COMMERCIAL_NUMBER || '22553663358', text: $json.message }) }}",
+        "options": {}
+      },
+      "id": "evo-whatsapp-digest",
+      "name": "Evolution API - Envoyer Résumé",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Lun-Ven 08h00 (Abidjan)": {
+      "main": [[{ "node": "Lire prospects À contacter", "type": "main", "index": 0 }]]
+    },
+    "Lire prospects À contacter": {
+      "main": [[{ "node": "Formater le récapitulatif", "type": "main", "index": 0 }]]
+    },
+    "Formater le récapitulatif": {
+      "main": [[{ "node": "Evolution API - Envoyer Résumé", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Abidjan"
+  }
+}

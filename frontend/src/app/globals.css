@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Palette C — Équilibre (Brand Board officiel NAFALLA Technologie) */
+  --brand-primary: #1e63d6;
+  --brand-primary-dark: #0b1f68;
+  --brand-night: #070d1a;
+  --brand-secondary: #06b6d4;
+  --brand-accent: #f97316;
+  --brand-bg: #ffffff;
+  --brand-surface: #f4f7fb;
+  --brand-text: #1f2937;
+  --brand-muted: #64748b;
+  --brand-radius: 16px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-brand-accent {
+  font-family: var(--font-accent), var(--font-heading), sans-serif;
+}
+
+/* Grille architecturale subtile NAFALLA */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(30, 99, 214, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 99, 214, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Contenu éditorial issu de WordPress */
+.wp-content {
+  line-height: 1.8;
+  color: var(--brand-text);
+}
+
+.wp-content h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.wp-content h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.wp-content p {
+  margin-bottom: 1rem;
+}
+
+.wp-content ul,
+.wp-content ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.wp-content ul {
+  list-style-type: disc;
+}
+
+.wp-content ol {
+  list-style-type: decimal;
+}
+
+.wp-content li {
+  margin-bottom: 0.4rem;
+}
+
+.wp-content a {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
