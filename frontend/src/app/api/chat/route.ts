@@ -269,40 +269,54 @@ export async function POST(request: NextRequest) {
         { role: "user", parts: userParts },
       ];
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: buildSystemPrompt(channel, senderName) }],
-            },
-            contents,
-            generationConfig: {
-              temperature: 0.45,
-              maxOutputTokens: 550,
-              thinkingConfig: { thinkingBudget: 0 },
-            },
-          }),
-        }
-      );
+      const models = ["gemini-3.5-flash", "gemini-3-flash-preview"];
+      const payloadStr = JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: buildSystemPrompt(channel, senderName) }],
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.45,
+          maxOutputTokens: 550,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      });
 
-      if (res.ok) {
-        const data = (await res.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        };
-        const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (aiText) {
-          saveSessionTurn(
-            sessionId,
-            resolvedAudioBase64 ? "[Note vocale du prospect]" : message,
-            aiText
+      for (const modelName of models) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7500);
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: payloadStr,
+            }
           );
-          return NextResponse.json({
-            reply: aiText,
-            engine: resolvedAudioBase64 ? "gemini-audio" : "gemini",
-          });
+
+          if (res.ok) {
+            const data = (await res.json()) as {
+              candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+            };
+            const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (aiText) {
+              saveSessionTurn(
+                sessionId,
+                resolvedAudioBase64 ? "[Note vocale du prospect]" : message,
+                aiText
+              );
+              return NextResponse.json({
+                reply: aiText,
+                engine: resolvedAudioBase64 ? `gemini-audio:${modelName}` : `gemini:${modelName}`,
+              });
+            }
+          }
+        } catch {
+          // Timeout ou erreur réseau sur ce modèle : on passe au modèle suivant
+        } finally {
+          clearTimeout(timeoutId);
         }
       }
     } catch {
